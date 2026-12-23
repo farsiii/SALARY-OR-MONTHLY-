@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ml-Latn"><head><meta charset="utf-8">
+<title>Salary Kanakku</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="A monthly money tracker in Manglish for salary in AED. Add salary, money sent home with its INR value, money lent, borrowed, repaid and expenses, and see the balance.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kanakku">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef4f1;--card:#fff;--ink:#12302a;--mute:#56716a;--acc:#0b6e58;--neg:#b23a2b;--line:#cfded8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1c19;--card:#162925;--ink:#e6f2ee;--mute:#9bb8b0;--acc:#4fc3a1;--neg:#ff8d7d;--line:#2b4a43}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1c19;--card:#162925;--ink:#e6f2ee;--mute:#9bb8b0;--acc:#4fc3a1;--neg:#ff8d7d;--line:#2b4a43}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:1.9rem;margin:4px 0 14px;letter-spacing:-.02em}h2{font-size:.95rem;margin:24px 4px 8px;color:var(--mute)}
+.card{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 1px 3px #0000001a}
+.hero{background:linear-gradient(135deg,#0b6e58,#12453f);color:#fff;border-radius:24px;padding:20px;margin:10px 0}
+.hero small{color:#cfeee4}
+#bal,#balInr{font-size:2.1rem;font-weight:700;font-variant-numeric:tabular-nums;margin-bottom:6px}
+.row{display:flex;gap:8px;margin-bottom:8px}.row>*{flex:1;min-width:0}
+input,select,button{font:inherit;min-height:48px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:100%}
+input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-width:0}
+[hidden]{display:none!important}
+button{background:var(--acc);color:var(--bg);border:0;font-weight:600}
+button:active{opacity:.7}
+.line{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.line:last-child{border:0}.line>span:last-child{text-align:right}
+small{color:var(--mute);display:block}
+summary{min-height:36px;font-weight:600}
+.del{width:auto;min-width:44px;min-height:44px;background:none;color:var(--neg);padding:0 6px}
+main{padding-bottom:90px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line)}
+nav button{flex:1;min-width:0;padding:8px 2px;font-size:.85rem;background:none;color:var(--mute)}
+nav button.on{background:var(--acc);color:var(--bg)}
+:root{--g1:#0b6e58;--g2:#12453f}
+body{min-height:100vh;background:linear-gradient(color-mix(in srgb,var(--g1) 22%,var(--bg)),var(--bg) 420px) var(--bg)}
+.hero{background:linear-gradient(135deg,var(--g1),var(--g2))}.hero small{color:#fffc}
+button,nav button.on{background:var(--g1);color:#fff}
+main{overflow-x:hidden}
+.in-r{animation:r .28s ease-out}.in-l{animation:l .28s ease-out}
+@keyframes r{from{transform:translateX(60px);opacity:0}}@keyframes l{from{transform:translateX(-60px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.in-r,.in-l{animation:none}}
+#themes{display:flex;gap:12px;margin-top:14px;justify-content:center}
+#themes button{width:44px;border-radius:50%;border:2px solid var(--card)}
+.slides{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.slide{flex:0 0 86%;scroll-snap-align:center;border-radius:18px;padding:6px 16px;color:#fff}
+.slide small{color:#fffc}.slide .line{border-color:#fff3}
+.slide.in{background:linear-gradient(135deg,#13795b,#0b4a38)}
+.slide.out{background:linear-gradient(135deg,#a83a45,#621c28)}
+.slide.move{background:linear-gradient(135deg,#2b5ea8,#16325c)}
+#list .line{padding-left:10px;border-left:4px solid}
+#list .in{border-left-color:#1d9e74}#list .out{border-left-color:#d0505c}#list .move{border-left-color:#4a82d6}
+</style></head><body><main>
+<h1>Salary Kanakku</h1>
+<div class="row"><label>Month<input type="month" id="month"></label><label>1 AED = ₹<input type="number" id="rate" step="0.01" value="25.10"></label></div>
+<section id="t-home">
+<div class="hero"><small>AED baaki (kayyil)</small><div id="bal">0</div><small>INR baaki (India account)</small><div id="balInr">0</div></div>
+<small style="margin:10px 4px">← Scroll cheyyu →</small>
+<div class="slides"><div class="slide in" id="s-in"></div><div class="slide out" id="s-out"></div><div class="slide move" id="s-move"></div></div>
+<details class="card" style="margin-top:8px"><summary>Opening balance (thudangumbol ulla paisa)</summary><div class="row"><label>AED<input type="number" id="openA" step="0.01"></label><label>INR<input type="number" id="openI" step="0.01"></label></div></details>
+<div id="themes"></div>
+</section>
+<section id="t-add" hidden>
+<h2>Entry</h2>
+<div class="row"><select id="type"></select><select id="cur" aria-label="Currency"><option>AED</option><option>INR</option></select></div>
+<div class="row"><input type="number" id="amt" placeholder="Amount" min="0" step="0.01"></div>
+<div class="row"><input id="who" list="names" placeholder="Aarkk koduthu? (peru)" hidden><datalist id="names"></datalist></div>
+<div class="row"><input type="date" id="date" aria-label="Date"><input id="note" placeholder="Peru / note (optional)"></div>
+<div id="conv" style="font-size:1.3rem;font-weight:700;margin-bottom:8px"></div>
+<button id="add" disabled>Add cheyyuka</button>
+<button id="cancel" hidden style="margin-top:8px;background:var(--mute)">Cancel</button>
+<small id="msg">Load aakunnu…</small>
+</section>
+<section id="t-peru" hidden>
+<h2>Peru wise koduthath (ella masavum)</h2><div class="card" id="people"></div>
+</section>
+<section id="t-kadam" hidden>
+<h2>Kadam baaki (ella masavum)</h2><div class="card" id="debt"></div>
+</section>
+<section id="t-list" hidden>
+<h2>Ee masathe entries (date wise)</h2><div class="card" id="list"></div>
+<div id="backup" hidden><h2>Backup</h2><div class="row"><button id="exp">Backup download</button></div><label>Backup file thirichu edukkan<input type="file" id="imp" accept=".json"></label></div>
+</section>
+</main>
+<nav><button data-t="home">Home</button><button data-t="add">＋ Add</button><button data-t="list">Entries</button><button data-t="peru">Peru</button><button data-t="kadam">Kadam</button></nav>
+<script>
+const T={salary:["Salary",1],home:["Ente India account-lekk ayachath",-1],veedu:["Veettilekk koduthath",-1],lent:["Kadam koduthath",-1],got:["Koduthath thirichu kitti",1],borrow:["Kadam vaangiyath",1],repay:["Kadam thirichu koduthath",-1],spend:["Chilav",-1],oldb:["Pazhaya kadam (njan kodukkanullath)",0],oldl:["Pazhaya kadam (enikk kittanullath)",0]};
+const $=i=>document.getElementById(i),f=n=>n.toLocaleString("en-IN",{maximumFractionDigits:2});
+let S={entries:[],rate:25.1},ref=null;
+for(const k in T)$("type").add(new Option(T[k][0],k));
+$("date").value=new Date().toLocaleDateString("en-CA");
+$("month").value=$("date").value.slice(0,7);
+function el(box,left,sub,right,id){const d=document.createElement("div");d.className="line";const a=document.createElement("span");a.textContent=left;if(sub){const s=document.createElement("small");s.textContent=sub;a.append(s)}const b=document.createElement("span");b.textContent=right;if(id){const w=document.createElement("button");w.className="del";w.style.color="var(--acc)";w.textContent="✎";w.setAttribute("aria-label","Edit");w.onclick=()=>edit(id);b.append(w);const x=document.createElement("button");x.className="del";x.textContent="✕";x.setAttribute("aria-label","Delete");x.onclick=()=>{if(x.textContent==="✕"){x.textContent="Delete?";setTimeout(()=>x.textContent="✕",3000);return}if(editing===id)stop();S.entries=S.entries.filter(e=>e.id!==id);save()};b.append(x)}d.append(a,b);box.append(d);return d}
+function draw(){
+const r=+$("rate").value||0,mo=$("month").value,m=S.entries.filter(e=>e.month===mo);
+let aed=S.openA||0,inr=S.openI||0;
+S.entries.filter(e=>e.month<=mo).forEach(e=>{if(e.type==="home"){aed-=e.amt;inr+=e.amt*e.rate}else if(e.cur==="INR")inr+=e.amt*T[e.type][1];else aed+=e.amt*T[e.type][1]});
+[["bal","AED ",aed],["balInr","₹ ",inr]].forEach(([i,c,v])=>{$(i).textContent=c+f(v);$(i).style.color=v<0?"#ffc4b8":"#fff"});
+const K=k=>k==="home"?"move":T[k][1]>0?"in":"out";[["in","▼ Vannath"],["out","▲ Poyath"],["move","⇄ Nattil ayachath"]].forEach(([i,t])=>{const h=document.createElement("h3");h.textContent=t;$("s-"+i).textContent="";$("s-"+i).append(h)});for(const k in T){if(!T[k][1])continue;const l=m.filter(e=>e.type===k),add=c=>l.filter(e=>(e.cur||"AED")===c).reduce((s,e)=>s+e.amt,0),a=add("AED"),n=add("INR");
+if(k==="home")el($("s-"+K(k)),T[k][0],"AED "+f(a),"₹ "+f(l.reduce((s,e)=>s+e.amt*e.rate,0)));
+else el($("s-"+K(k)),T[k][0],"",[a?"AED "+f(a):"",n?"₹ "+f(n):""].filter(Boolean).join(" + ")||"0")}
+$("debt").textContent="";
+[["Enikk kittanullath",["oldl","lent"],"got"],["Njan kodukkanullath",["oldb","borrow"],"repay"]].forEach(([n,plus,minus])=>["AED","INR"].forEach(c=>{const p={},show=v=>(c==="INR"?"₹ ":"AED ")+f(v);S.entries.filter(e=>(e.cur||"AED")===c).forEach(e=>{const s=plus.includes(e.type)?1:e.type===minus?-1:0;if(!s)return;const k=(e.note||"Peru illa").toLowerCase();p[k]=p[k]||{name:e.note||"Peru illa",v:0};p[k].v+=s*e.amt});const v=Object.values(p).reduce((a,x)=>a+x.v,0);el($("debt"),n+" ("+c+")",c==="AED"?"₹ "+f(v*r):"",show(v));Object.values(p).forEach(x=>el($("debt"),"• "+x.name,"",show(x.v)))}));people();conv();
+$("list").textContent=m.length?"":"Ee masam entry onnum illa. Mukalil salary add cheythu thudangu.";
+[...m].sort((a,b)=>(a.date||a.month).localeCompare(b.date||b.month)).forEach(e=>el($("list"),(e.date?e.date.split("-").reverse().join("-"):"Date illa")+" · "+T[e.type][0],[e.who,e.note].filter(Boolean).join(" · ")+(e.type==="home"?" AED "+f(e.amt)+" (rate "+e.rate+")":""),e.type==="home"?"₹ "+f(e.amt*e.rate):(e.cur==="INR"?"₹ ":"AED ")+f(e.amt),e.id).classList.add(K(e.type)))}
+function whoShow(){$("who").hidden=!["spend","veedu"].includes($("type").value)}
+function people(){const p={};S.entries.filter(e=>e.who).forEach(e=>{const k=e.who.toLowerCase();(p[k]=p[k]||[]).push(e)});const box=$("people");box.textContent=Object.keys(p).length?"":"Chilav add cheyyumbol peru koduthaal ivide kaanaam.";$("names").textContent="";Object.values(p).forEach(l=>{$("names").append(new Option(l[0].who));const total=["AED","INR"].map(c=>{const v=l.filter(e=>(e.cur||"AED")===c).reduce((s,e)=>s+e.amt,0);return v?(c==="INR"?"₹ ":"AED ")+f(v):""}).filter(Boolean).join(" + ");const d=document.createElement("details"),h=document.createElement("summary");h.textContent=l[0].who+" — "+total;h.style.padding="8px 0";d.append(h);l.sort((a,b)=>a.date.localeCompare(b.date)).forEach(e=>el(d,e.date.split("-").reverse().join("-"),e.note,(e.cur==="INR"?"₹ ":"AED ")+f(e.amt)));box.append(d)})}
+function conv(){const a=+$("amt").value;$("conv").textContent=!(a>0)?"":$("type").value==="home"&&$("cur").value==="INR"?"₹ "+f(a)+" = AED "+f(a/$("rate").value):$("cur").value==="INR"?"₹ "+f(a):"AED "+f(a)+" = ₹ "+f(a*$("rate").value)}
+$("cur").onchange=conv;
+$("type").onchange=()=>{if($("type").value==="veedu")$("cur").value="INR";if($("type").value==="salary")$("cur").value="AED";conv();whoShow()};
+$("amt").oninput=conv;
+async function save(){draw();try{if(ref)await ref.set(S);else localStorage.setItem("kanakku",JSON.stringify(S));$("msg").textContent="Save aayi"}catch(e){$("msg").textContent="Save aayilla. Veendum try cheyyu."}}
+function ready(){$("add").disabled=false;$("msg").textContent="";$("backup").hidden=!!ref}
+$("exp").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="kanakku-backup-"+new Date().toLocaleDateString("en-CA")+".json";a.click()};
+$("imp").onchange=async()=>{try{const d=JSON.parse(await $("imp").files[0].text()),have=new Set(S.entries.map(e=>e.id));S.entries.push(...d.entries.filter(e=>T[e.type]&&!have.has(e.id)));S.openA=S.openA||d.openA||0;S.openI=S.openI||d.openI||0;$("openA").value=S.openA||"";$("openI").value=S.openI||"";await save()}catch(e){$("msg").textContent="Aa backup file vaayikkan pattiyilla."}};
+$("add").onclick=()=>{const a=+$("amt").value,r=+$("rate").value;const day=$("date").value;
+if(!(a>0)||!(r>0)||!day){$("msg").textContent="Date, amount, rate ennivayellam venam";return}
+if($("cur").value==="INR"&&$("type").value==="salary"){$("msg").textContent="Salary AED-il mathram. AED select cheyyu.";return}
+if($("type").value==="veedu"&&$("cur").value!=="INR"){$("msg").textContent="Veettilekk koduthath INR-il aan. INR select cheyyu.";return}
+$("month").value=day.slice(0,7);
+const item={id:editing||Date.now().toString(36),date:day,month:day.slice(0,7),type:$("type").value,cur:$("type").value==="home"?"AED":$("cur").value,amt:$("type").value==="home"&&$("cur").value==="INR"?a/r:a,rate:r,note:$("note").value.trim(),who:["spend","veedu"].includes($("type").value)?$("who").value.trim():""};const at=S.entries.findIndex(e=>e.id===item.id);if(at<0)S.entries.push(item);else S.entries[at]=item;stop();save()};
+let editing=null;
+function stop(){if(editing)$("rate").value=S.rate;editing=null;$("amt").value=$("note").value=$("who").value="";$("add").textContent="Add cheyyuka";$("cancel").hidden=true;conv()}
+function edit(id){const e=S.entries.find(e=>e.id===id);editing=id;$("type").value=e.type;$("cur").value=e.cur||"AED";$("amt").value=e.amt;$("note").value=e.note;$("who").value=e.who||"";whoShow();$("date").value=e.date||e.month+"-01";$("rate").value=e.rate;$("add").textContent="Maattam save cheyyuka";$("cancel").hidden=false;draw();tab("add")}
+$("cancel").onclick=()=>{stop();draw()};
+$("openA").onchange=$("openI").onchange=()=>{if($("add").disabled)return;S.openA=+$("openA").value||0;S.openI=+$("openI").value||0;save()};
+$("month").onchange=$("rate").oninput=draw;
+$("rate").onchange=()=>{if($("add").disabled||editing)return;S.rate=+$("rate").value;save()};
+function load(d){if(d){S={entries:[...d.entries||[]],rate:d.rate||25.1,openA:d.openA||0,openI:d.openI||0};$("openA").value=S.openA||"";$("openI").value=S.openI||"";if(!editing)$("rate").value=S.rate}draw()}
+(async()=>{draw();
+try{const db=await window.claude?.use("db"),u=await window.claude?.use("user"),id=db&&u&&await u.id();
+if(id){ref=db.doc("data/users/"+id+"/main");ref.onSnapshot(s=>{if(!s.exists&&s.metadata?.fromCache)return;load(s.exists?s.data():null);ready()},()=>{$("msg").textContent="Data load aayilla. Page reload cheyyu."});return}}catch(e){}
+try{load(JSON.parse(localStorage.getItem("kanakku")))}catch(e){}ready()})();
+const P=["home","add","list","peru","kadam"];let cur=0;
+function tab(n){const i=P.indexOf(n);P.forEach(p=>{const e=$("t-"+p);e.hidden=p!==n;e.className=p===n&&i!==cur?(i>cur?"in-r":"in-l"):""});cur=i;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===n));scrollTo(0,0)}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>tab(b.dataset.t));tab("home");
+let x=null,y=0;
+addEventListener("touchstart",e=>{x=e.target.closest("input,select,nav,.slides")?null:e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});
+addEventListener("touchend",e=>{if(x===null)return;const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;x=null;if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(dy))return;const n=P[cur+(dx<0?1:-1)];if(n)tab(n)},{passive:true});
+const C=[["Navy","#1f3a5f","#0f1b2d"],["Green","#0b6e58","#12453f"],["Blue","#1e5bd8","#132c6b"],["Purple","#7438c4","#35175f"],["Rose","#c0305c","#5e1431"],["Black","#333a44","#0d0f12"]];
+function theme(n){const c=C[n]||C[0];document.documentElement.style.setProperty("--g1",c[1]);document.documentElement.style.setProperty("--g2",c[2])}
+C.forEach((c,n)=>{const b=document.createElement("button");b.style.background=c[1];b.setAttribute("aria-label",c[0]+" theme");b.onclick=()=>{theme(n);try{localStorage.setItem("kanakku-theme",n)}catch(e){}};$("themes").append(b)});
+try{theme(+localStorage.getItem("kanakku-theme"))}catch(e){}
+</script></body></html>
